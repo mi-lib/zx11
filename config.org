@@ -31,6 +31,10 @@ CONFIG_USE_TIFF=y
 # (libjpeg required)
 CONFIG_USE_JPEG=y
 
+# WebP format support
+# (libwebp required)
+CONFIG_USE_WEBP=y
+
 # DIB (Microsoft Device Independent Bitmap, BMP) format support
 CONFIG_USE_DIB=y
 

@@ -13,7 +13,8 @@
 
 __BEGIN_DECLS
 
-#define ZX_JPEG_SUFFIX "jpg"
+#define ZX_JPEG_SUFFIX  "jpg"
+#define ZX_JPEG_SUFFIX2 "jpeg"
 
 #define ZX_JPEG_DEFAULT_QUALITY 75
 

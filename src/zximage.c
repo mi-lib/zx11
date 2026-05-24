@@ -1541,6 +1541,11 @@ int zxImageReadFile(zxImage *img, const char *filename)
     return zxImageReadJPEGFile( img, filename );
 #endif /* __ZX11_USE_JPEG */
 
+#ifdef __ZX11_USE_WEBP
+  if( zxImageFileIsWebP( filename ) )
+    return zxImageReadWebPFile( img, filename );
+#endif /* __ZX11_USE_WEBP */
+
 #ifdef __ZX11_USE_BMP
   if( zxImageFileIsBMP( filename ) )
     return zxImageReadBMPFile( img, filename );
@@ -1567,30 +1572,35 @@ int zxImageWriteFile(const zxImage *img, const char *filename)
 
   if( !( suffix = zGetSuffix( filename ) ) ) goto ZXIMAGE_WRITE_ERROR;
   zStrToLower( suffix, BUFSIZ, suffix_lower );
-  if( strcmp( suffix_lower, "pbm" ) == 0 ) /* Portable Bitmap */
+  if( strcmp( suffix_lower, ZX_PBM_SUFFIX ) == 0 ) /* Portable Bitmap */
     return zxImageWritePBMFile( img, filename );
-  if( strcmp( suffix_lower, "pgm" ) == 0 ) /* Portable Graymap */
+  if( strcmp( suffix_lower, ZX_PGM_SUFFIX ) == 0 ) /* Portable Graymap */
     return zxImageWritePGMFile( img, filename );
-  if( strcmp( suffix_lower, "ppm" ) == 0 ) /* Portable Pixmap */
+  if( strcmp( suffix_lower, ZX_PPM_SUFFIX ) == 0 ) /* Portable Pixmap */
     return zxImageWritePPMFile( img, filename );
 
 #ifdef __ZX11_USE_PNG
-  if( strcmp( suffix_lower, "png" ) == 0 )
+  if( strcmp( suffix_lower, ZX_PNG_SUFFIX ) == 0 )
     return zxImageWritePNGFile( img, filename );
 #endif /* __ZX11_USE_PNG */
 
 #ifdef __ZX11_USE_TIFF
-  if( strcmp( suffix_lower, "tiff" ) == 0 )
+  if( strcmp( suffix_lower, ZX_TIFF_SUFFIX ) == 0 )
     return zxImageWriteTIFFFileDefault( img, filename );
 #endif /* __ZX11_USE_TIFF */
 
 #ifdef __ZX11_USE_JPEG
-  if( strcmp( suffix_lower, "jpeg" ) == 0 )
+  if( strcmp( suffix_lower, ZX_JPEG_SUFFIX ) == 0 || strcmp( suffix_lower, ZX_JPEG_SUFFIX2 ) == 0 )
     return zxImageWriteJPEGFileDefault( img, filename );
 #endif /* __ZX11_USE_JPEG */
 
+#ifdef __ZX11_USE_WEBP
+  if( strcmp( suffix_lower, ZX_WEBP_SUFFIX ) == 0 )
+    return zxImageWriteWebPFileDefault( img, filename );
+#endif /* __ZX11_USE_WEBP */
+
 #ifdef __ZX11_USE_BMP
-  if( strcmp( suffix_lower, "bmp" ) == 0 )
+  if( strcmp( suffix_lower, ZX_DIB_SUFFIX ) == 0 )
     return zxImageWriteBMPFile( img, filename );
 #endif /* __ZX11_USE_BMP */
 

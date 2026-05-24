@@ -37,6 +37,11 @@ ifeq ($(CONFIG_USE_JPEG),y)
 	CFLAGS += -D__ZX11_USE_JPEG
 endif
 
+ifeq ($(CONFIG_USE_WEBP),y)
+	OBJ += zximage_webp.o
+	CFLAGS += -D__ZX11_USE_WEBP
+endif
+
 ifeq ($(CONFIG_USE_DIB),y)
 	OBJ += zximage_dib.o
 	CFLAGS += -D__ZX11_USE_BMP

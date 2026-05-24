@@ -1,5 +1,5 @@
 CFLAGS=`zx11-config --cflags`
-LINK=`zx11-config -l`
+LINK=`zx11-config -l` -lwebp
 
 TARGET=$(shell ls *.c | xargs -I{} basename {} .c | tr -s "\n" " ")
 

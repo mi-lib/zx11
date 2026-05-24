@@ -14,6 +14,7 @@ int main(int argc, char *argv[])
     zxImageWriteFile( &dat, "output.png" );
     zxImageWriteFile( &dat, "output.jpeg" );
     zxImageWriteFile( &dat, "output.tiff" );
+    zxImageWriteFile( &dat, "output.webp" );
     zxImageWriteFile( &dat, "output.ppm" );
   }
   zxImageDestroy( &dat );

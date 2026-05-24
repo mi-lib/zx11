@@ -48,6 +48,12 @@ ifeq ($(CONFIG_USE_JPEG),y)
 	DEF += -D__ZX11_USE_JPEG
 endif
 
+ifeq ($(CONFIG_USE_WEBP),y)
+	LINK+=-lwebp
+	LINKCPP+=-lwebp
+	DEF += -D__ZX11_USE_WEBP
+endif
+
 ifeq ($(CONFIG_USE_DIB),y)
 	DEF += -D__ZX11_USE_BMP
 endif

@@ -4,20 +4,20 @@
 int main(int argc, char *argv[])
 {
   zxWindow win;
-  zxImage dat;
+  zxImage img;
 
   if( argc < 2 ){
     eprintf( "Usage: %s <image file>\n", argv[0] );
     exit( 0 );
   }
   zxInit();
-  if( zxImageReadFile( &dat, argv[1] ) == 0 )
+  if( zxImageReadFile( &img, argv[1] ) == 0 )
     exit( 1 );
-  zxWindowCreateAndOpen( &win, 0, 0, dat.width, dat.height );
-  zxImageDrawAll( &win, &dat, 0, 0 );
+  zxWindowCreateAndOpen( &win, 0, 0, img.width, img.height );
+  zxImageDrawAll( &win, &img, 0, 0 );
   zxFlush();
   getchar();
-  zxImageDestroy( &dat );
+  zxImageDestroy( &img );
   zxExit();
   return 0;
 } 

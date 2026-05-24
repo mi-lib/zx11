@@ -26,6 +26,11 @@
 # include <zx11/zximage_jpeg.h>
 #endif /* __ZX11_USE_JPEG */
 
+/* WEBP support */
+#ifdef __ZX11_USE_WEBP
+# include <zx11/zximage_webp.h>
+#endif /* __ZX11_USE_WEBP */
+
 /* Microsoft Bitmap support */
 #ifdef __ZX11_USE_BMP
 # include <zx11/zximage_dib.h>
