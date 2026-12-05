@@ -2,6 +2,8 @@ MAKEFILEGEN=`which zeda-makefile-gen`
 
 all:
 	@$(MAKEFILEGEN) lib | make -f -
+cpp:
+	@$(MAKEFILEGEN) lib | make -f - cpp
 %.o: %.c
 	@$(MAKEFILEGEN) lib | make -f - $@
 clean:

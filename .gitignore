@@ -1,5 +1,6 @@
 config
 src/*.o
+src/*.d
 lib/*
 !lib/.gitkeep
 tools/*
