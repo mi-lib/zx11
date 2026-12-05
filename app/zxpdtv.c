@@ -145,9 +145,9 @@ void zxpdtv_to_png(zStrAddrList *filelist)
   int ret;
 
   zListForEach( filelist, cp ){
+    if( !zGetBasename( cp->data, basename, BUFSIZ ) ||
+        !zAppendSuffix( basename, "png", outputname, BUFSIZ ) ) continue;
     if( !zxImageReadPDTFile( &dat, cp->data ) ) continue;
-    zGetBasename( cp->data, basename, BUFSIZ );
-    zReplaceSuffix( basename, "png", outputname, BUFSIZ );
     eprintf( "open %s and convert to %s ... ", cp->data, outputname );
     ret = zxImageWritePNGFile( &dat, outputname );
     eprintf( "%s.\n", ret ? "success" : "failure" );

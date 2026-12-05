@@ -1,3 +1,5 @@
+2026.12.05. Modified zxpdtv and zxmagv to skip files whose names do not fit in the buffer. [app]
+2026.12.05. Modified zxpdtv and zxmagv to name output files by zAppendSuffix. [app]
 2026.05.24. Modified zxImageWriteFile to use macros for image suffices. [zximage]
 2026.05.24. Added WebP support. [zximage, zximage_webp, tools]
 2026.04.24. Applied renaming of zArray2Class to ZEDA_DEF_ARRAY2_CLASS. [zximage]

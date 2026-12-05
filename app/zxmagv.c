@@ -198,9 +198,9 @@ void zxmagv_convert(zStrAddrList *filelist, int (* image_write)(const zxImage*,c
   if( opt[ZXMAGV_OPTION_VERBOSE].flag )
     eprintf( "convert MAG files to %s files.\n", zStrToUpper(suffix,BUFSIZ,format) );
   zListForEach( filelist, cp ){
+    if( !zGetBasename( cp->data, basename, BUFSIZ ) ||
+        !zAppendSuffix( basename, suffix, outputname, BUFSIZ ) ) continue;
     if( !zxImageReadMAGFile( &dat, cp->data ) ) continue;
-    zGetBasename( cp->data, basename, BUFSIZ );
-    zReplaceSuffix( basename, suffix, outputname, BUFSIZ );
     if( opt[ZXMAGV_OPTION_VERBOSE].flag )
       eprintf( "open %s and convert to %s ... ", cp->data, outputname );
     ret = image_write( &dat, outputname );
