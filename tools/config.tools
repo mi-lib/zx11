@@ -8,7 +8,8 @@ ifeq ($(CONFIG_USE_XEXT),y)
 	DEF += -D__ZX11_USE_XEXT
 ifeq ($(CONFIG_USE_XFT),y)
 	INCLUDE+=`pkg-config --cflags-only-I xft`
-	LIB+=`pkg-config --libs-only-L --cflags-only-other xft`
+	LIB+=`pkg-config --libs-only-L xft`
+	DEF+=`pkg-config --cflags-only-other xft`
 	LINK+=`pkg-config --libs-only-l xft fontconfig`
 	LINKCPP+=`pkg-config --libs-only-l xft fontconfig`
 	DEF += -D__ZX11_USE_XFT
@@ -24,7 +25,8 @@ endif
 
 ifeq ($(CONFIG_USE_MAGICKWAND),y)
 	INCLUDE+=`pkg-config --cflags-only-I MagickWand`
-	LIB+=`pkg-config --libs-only-L --cflags-only-other MagickWand`
+	LIB+=`pkg-config --libs-only-L MagickWand`
+	DEF+=`pkg-config --cflags-only-other MagickWand`
 	LINK+=`pkg-config --libs-only-l MagickWand` 
 	LINKCPP+=`pkg-config --libs-only-l MagickWand` 
 	DEF += -D__ZX11_USE_MAGICKWAND
