@@ -112,17 +112,23 @@ zBitmap *zxImageToBitmap(const zxImage *src, zBitmap *dest, ubyte threshold)
 
 /* infration and defration of a bitmap. */
 
+/* position x + d - 1 limited in [0,n-1] without wrapping around below zero. */
+static uint _zBitmapNeighborPos(uint x, uint d, uint n)
+{
+  if( ( x += d ) == 0 ) return 0;
+  return --x < n ? x : n - 1;
+}
+
 /* count neighbor grids that have designated referential value. */
 static int _zBitmapCountNeighbors(const zBitmap *bitmap, uint x, uint y, uint w, uint h, ubyte ref)
 {
-  int i, j, sx, sy, count = 0;
+  uint i, j, sy;
+  int count = 0;
 
   for( i=0; i<3; i++ ){
-    sy = zLimit( y + i - 1, 0, h-1 );
-    for( j=0; j<3; j++ ){
-      sx = zLimit( x + j - 1, 0, w-1 );
-      count += zBitmapGetBit( bitmap, sx, sy ) == ref;
-    }
+    sy = _zBitmapNeighborPos( y, i, h );
+    for( j=0; j<3; j++ )
+      count += zBitmapGetBit( bitmap, _zBitmapNeighborPos( x, j, w ), sy ) == ref;
   }
   return count;
 }

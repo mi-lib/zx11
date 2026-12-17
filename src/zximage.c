@@ -198,7 +198,7 @@ bool zxCanvasRange(uint width_dest, uint height_dest, uint width_src, uint heigh
 
   dx = x >= width_dest  ? 0 : width_dest  - x;
   dy = y >= height_dest ? 0 : height_dest - y;
-  if( ( *w = zMin( dx, width_src ) ) == 0 || ( *h = zMin( dy, height_src ) ) == 0 ){
+  if( ( *w = _zMin( dx, width_src ) ) == 0 || ( *h = _zMin( dy, height_src ) ) == 0 ){
     ZRUNERROR( "zero-sized canvas specified" );
     return false;
   }
@@ -214,11 +214,11 @@ bool zxImageCanvasRange(const zxImage *canvas, const zxImage *img, uint x, uint 
 /* put a partial image on a canvas image. */
 zxImage *zxImagePut(zxImage *canvas, const zxImage *img, uint x, uint y)
 {
-  int w, h;
+  uint i, w, h;
 
-  if( !zxImageCanvasRange( canvas, img, x, y, (uint *)&w, (uint *)&h ) ) return NULL;
-  for( h--; h>=0; h-- )
-    memcpy( zxImageAddr( canvas, x, y+h ), zxImageAddr( img, 0, h ), w*canvas->bpp );
+  if( !zxImageCanvasRange( canvas, img, x, y, &w, &h ) ) return NULL;
+  for( i=0; i<h; i++ )
+    memcpy( zxImageAddr( canvas, x, y+i ), zxImageAddr( img, 0, i ), w*canvas->bpp );
   return canvas;
 }
 
@@ -295,11 +295,11 @@ zxImage *zxImagePutSuperimpose(zxImage *canvas, const zxImage *img, uint x, uint
 /* get a partial image from another. */
 zxImage *zxImageGet(const zxImage *src, zxImage *dest, uint x, uint y)
 {
-  int w, h;
+  uint i, w, h;
 
-  if( !zxImageCanvasRange( src, dest, x, y, (uint *)&w, (uint *)&h ) ) return NULL;
-  for( h--; h>=0; h-- )
-    memcpy( zxImageAddr( dest, 0, h ), zxImageAddr( src, x, y+h ), w*dest->bpp );
+  if( !zxImageCanvasRange( src, dest, x, y, &w, &h ) ) return NULL;
+  for( i=0; i<h; i++ )
+    memcpy( zxImageAddr( dest, 0, i ), zxImageAddr( src, x, y+i ), w*dest->bpp );
   return dest;
 }
 
@@ -337,8 +337,8 @@ zxImage *zxImageRotRight(const zxImage *src, zxImage *dest)
   uint i, j;
   uint w, h;
 
-  w = zMin( src->height, dest->width );
-  h = zMin( src->width, dest->height );
+  w = _zMin( src->height, dest->width );
+  h = _zMin( src->width, dest->height );
   for( i=0; i<h; i++ )
     for( j=0; j<w; j++ )
       memcpy( zxImageAddr(dest,j,i), zxImageAddr(src,i,src->height-j-1), src->bpp );
@@ -351,8 +351,8 @@ zxImage *zxImageRotLeft(const zxImage *src, zxImage *dest)
   uint i, j;
   uint w, h;
 
-  w = zMin( src->height, dest->width );
-  h = zMin( src->width, dest->height );
+  w = _zMin( src->height, dest->width );
+  h = _zMin( src->width, dest->height );
   for( i=0; i<h; i++ )
     for( j=0; j<w; j++ )
       memcpy( zxImageAddr(dest,j,i), zxImageAddr(src,src->width-i-1,j), src->bpp );
@@ -360,29 +360,27 @@ zxImage *zxImageRotLeft(const zxImage *src, zxImage *dest)
 }
 
 /* rotate an image at an arbitrary angle. */
+/* A pixel (j,i) of the destination image corresponds to a point (x1+j*cos,y1-j*sin) of the source image,
+ * where (x1,y1) corresponds to the head (0,i) of the row. */
 zxImage *zxImageRot(const zxImage *src, zxImage *dest, uint ox, uint oy, uint x, uint y, double angle)
 {
-  uint i, j, k;
-  double x0, x1, x2, y0, y1, y2;
-  uint px, py;
+  uint i, j;
+  double x0, y0, x1, y1, px, py;
   double ct, st;
 
   ct = cos( angle );
   st = sin( angle );
   x0 = ox - (double)x*ct - (double)y*st;
   y0 = oy + (double)x*st - (double)y*ct;
-
   for( i=0; i<dest->height; i++ ){
     x1 = x0 + (double)i*st;
     y1 = y0 + (double)i*ct;
-    x2 = x1 + (double)(dest->width-1)*ct;
-    y2 = y1 - (double)(dest->width-1)*st;
     for( j=0; j<dest->width; j++ ){
-      k = dest->width - j;
-      px = ( x1 * k + x2 * j ) / dest->width;
-      py = ( y1 * k + y2 * j ) / dest->width;
-      if( px >=0 && py >= 0 && zxImagePosIsValid( src, px, py ) )
-        memcpy( zxImageAddr(dest,j,i), zxImageAddr(src,px,py), src->bpp );
+      px = x1 + (double)j*ct;
+      py = y1 - (double)j*st;
+      /* check the range before converting to unsigned integers. */
+      if( px >= 0 && py >= 0 && px < src->width && py < src->height )
+        memcpy( zxImageAddr(dest,j,i), zxImageAddr(src,(uint)px,(uint)py), src->bpp );
       else
         memset( zxImageAddr(dest,j,i), 0, src->bpp );
     }
@@ -390,54 +388,39 @@ zxImage *zxImageRot(const zxImage *src, zxImage *dest, uint ox, uint oy, uint x,
   return dest;
 }
 
-/* rotate an image at an arbitrary angle with blending. */
+/* rotate an image at an arbitrary angle with bilinear interpolation. */
 zxImage *zxImageRotFilt(const zxImage *src, zxImage *dest, uint ox, uint oy, uint x, uint y, double angle)
 {
-  uint i, j, k;
-  double x0, x1, x2, y0, y1, y2, px[3], py[3];
-  double d[4], w[4], wt;
-  double ct, st;
+  uint i, j, xa, xb, ya, yb;
+  double x0, y0, x1, y1, px, py, fx, fy;
+  double ct, st, w[4];
   zxPixel p[4];
 
   ct = cos( angle );
   st = sin( angle );
   x0 = ox - (double)x*ct - (double)y*st;
   y0 = oy + (double)x*st - (double)y*ct;
-
   for( i=0; i<dest->height; i++ ){
     x1 = x0 + (double)i*st;
     y1 = y0 + (double)i*ct;
-    x2 = x1 + (double)(dest->width-1)*ct;
-    y2 = y1 - (double)(dest->width-1)*st;
     for( j=0; j<dest->width; j++ ){
-      k = dest->width - j;
-      px[0] = ( x1 * k + x2 * j ) / dest->width;
-      py[0] = ( y1 * k + y2 * j ) / dest->width;
-      if( px[0] >=0 && py[0] >= 0 &&
-          zxImagePosIsValid( src, px[0], py[0] ) ){
-        /* blending */
-        px[2] = ( px[1] = floor( px[0] ) ) + 1;
-        py[2] = ( py[1] = floor( py[0] ) ) + 1;
-        d[0] = px[0] - px[1]; d[0] = d[0]*d[0];
-        d[1] = px[0] - px[2]; d[1] = d[1]*d[1];
-        d[2] = py[0] - py[1]; d[2] = d[2]*d[2];
-        d[3] = py[0] - py[2]; d[3] = d[3]*d[3];
-        w[0] = 1.0/sqrt( d[0] + d[2] );
-        w[1] = 1.0/sqrt( d[1] + d[2] );
-        w[2] = 1.0/sqrt( d[0] + d[3] );
-        w[3] = 1.0/sqrt( d[1] + d[3] );
-        wt = w[0] + w[1] + w[2] + w[3];
-        w[0] /= wt;
-        w[1] /= wt;
-        w[2] /= wt;
-        w[3] /= wt;
-        p[0] = zxImageCellPixel( src, px[1], py[1] );
-        p[1] = zxImageCellPixel( src, px[2], py[1] );
-        p[2] = zxImageCellPixel( src, px[1], py[2] );
-        p[3] = zxImageCellPixel( src, px[2], py[2] );
-        zxImageCellFromPixel( dest, j, i, zxPixelBlend( dest->pm, p, w, 4 ) );
-      } else
+      px = x1 + (double)j*ct;
+      py = y1 - (double)j*st;
+      /* check the range before converting to unsigned integers. */
+      if( !( px >= 0 && py >= 0 && px < src->width && py < src->height ) ){
         memset( zxImageAddr(dest,j,i), 0, src->bpp );
+        continue;
+      }
+      /* the four neighbor pixels, where those beyond the last column or row are replaced by the edge. */
+      xa = (uint)px; xb = xa + 1 < src->width  ? xa + 1 : xa;
+      ya = (uint)py; yb = ya + 1 < src->height ? ya + 1 : ya;
+      fx = px - xa;
+      fy = py - ya;
+      p[0] = zxImageCellPixel( src, xa, ya ); w[0] = ( 1 - fx ) * ( 1 - fy );
+      p[1] = zxImageCellPixel( src, xb, ya ); w[1] = fx * ( 1 - fy );
+      p[2] = zxImageCellPixel( src, xa, yb ); w[2] = ( 1 - fx ) * fy;
+      p[3] = zxImageCellPixel( src, xb, yb ); w[3] = fx * fy;
+      zxImageCellFromPixel( dest, j, i, zxPixelBlend( dest->pm, p, w, 4 ) );
     }
   }
   return dest;
@@ -809,17 +792,22 @@ zxImage *zxImageDitherErrorDiffusion(const zxImage *src, zxImage *dest)
 
 /* general filter */
 
-/* pick up a pixel of an image to filter it. */
-static void _zxImageFilterPickPixel(const zxImage *src, uint x, uint y, uint w, uint h, int size, zxPixel p[], uint sh)
+/* position x + d - sh limited in [0,n-1] without wrapping around below zero. */
+static uint _zxImageFilterPos(uint x, uint d, uint sh, uint n)
 {
-  int i, j, k, sx, sy;
+  if( ( x += d ) < sh ) return 0;
+  return ( x -= sh ) < n ? x : n - 1;
+}
+
+/* pick up a pixel of an image to filter it. */
+static void _zxImageFilterPickPixel(const zxImage *src, uint x, uint y, uint w, uint h, uint size, zxPixel p[], uint sh)
+{
+  uint i, j, k, sy;
 
   for( k=0, i=0; i<size; i++ ){
-    sy = zLimit( y + i - sh, 0, h-1 );
-    for( j=0; j<size; j++ ){
-      sx = zLimit( x + j - sh, 0, w-1 );
-      p[k++] = zxImageCellPixel( src, sx, sy );
-    }
+    sy = _zxImageFilterPos( y, i, sh, h );
+    for( j=0; j<size; j++ )
+      p[k++] = zxImageCellPixel( src, _zxImageFilterPos( x, j, sh, w ), sy );
   }
 }
 
@@ -830,15 +818,14 @@ zxImage *zxImageFilter(const zxImage *src, zxImage *dest, double f[], int size)
   uint w, h, s2, sh;
   zxPixel *p;
 
-  if( !( p = zAlloc( zxPixel, ( s2 = size * size ) ) ) ) goto TERMINATE;
   if( !zxImageCanvasRange( dest, src, 0, 0, &w, &h ) ) return NULL;
+  if( !( p = zAlloc( zxPixel, ( s2 = size * size ) ) ) ) return NULL;
   sh = ( size - 1 ) / 2;
   for( y=0; y<h; y++ )
     for( x=0; x<w; x++ ){
       _zxImageFilterPickPixel( src, x, y, w, h, size, p, sh );
       zxImageCellFromPixel( dest, x, y, zxPixelBlend( dest->pm, p, f, s2 ) );
     }
- TERMINATE:
   free( p );
   return dest;
 }
@@ -850,8 +837,8 @@ zxImage *zxImageFilter2(const zxImage *src, zxImage *dest, double f1[], double f
   uint w, h, s2, sh;
   zxPixel *p, p1, p2;
 
-  if( !( p = zAlloc( zxPixel, ( s2 = size * size ) ) ) ) goto TERMINATE;
   if( !zxImageCanvasRange( dest, src, 0, 0, &w, &h ) ) return NULL;
+  if( !( p = zAlloc( zxPixel, ( s2 = size * size ) ) ) ) return NULL;
   sh = ( size - 1 ) / 2;
   for( y=0; y<h; y++ )
     for( x=0; x<w; x++ ){
@@ -860,7 +847,6 @@ zxImage *zxImageFilter2(const zxImage *src, zxImage *dest, double f1[], double f
       p2 = zxPixelBlend( src->pm, p, f2, s2 );
       zxImageCellFromPixel( dest, x, y, zxPixelNorm2( dest->pm, p1, p2 ) );
     }
- TERMINATE:
   free( p );
   return dest;
 }
@@ -1370,8 +1356,8 @@ static zxImage *_zxImageAverage(zxImage *img, uint x, uint y, uint w, uint h)
   uint i, j;
   zxPixel p;
 
-  w = zMin( img->width - x, w );
-  h = zMin( img->height - y, h );
+  w = _zMin( img->width - x, w );
+  h = _zMin( img->height - y, h );
   p = _zxImageCellAverage( img, x, y, w, h );
   for( i=0; i<h; i++ )
     for( j=0; j<w; j++ )
@@ -1386,8 +1372,8 @@ zxImage *zxImageMosaic(zxImage *img, uint x, uint y, uint w, uint h, uint nx, ui
 
   dx = w / nx;
   dy = h / ny;
-  mx = zMin( x+w, img->width );
-  my = zMin( y+h, img->height );
+  mx = _zMin( x+w, img->width );
+  my = _zMin( y+h, img->height );
   for( i=y; i<my; i+=dy )
     for( j=x; j<mx; j+=dx )
       _zxImageAverage( img, j, i, dx, dy );
