@@ -26,6 +26,7 @@ It supports the following image formats.
 - JPEG
 - MAG (MAki-chan Graphics)
 - PDT10/11 (format for AVG32)
+- IDX (image sets of MNIST database)
 
 libX11 and ZEDA are required to be installed.
 libXpm is required for the use of XPM.

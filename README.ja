@@ -21,6 +21,7 @@ PPM(Portable Pixmap)
 JPEG
 MAG(MAki-chan Graphics)
 PDT(AVG32で用いられているフォーマット)
+IDX(MNISTデータベースの画像集合)
 
 ZX11を使用するためにはZEDAが必要となります。
 

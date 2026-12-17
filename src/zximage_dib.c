@@ -485,7 +485,7 @@ static void _zxBMPWrite(zxBMPInfo *info, const zxImage *img)
   zxPixel pixel;
   zxPixelManip *src, *dest;
 
-  src = zxPixelManipDefault();
+  src = img->pm;
   dest = zxPixelManipFind( ZX_BMP_DEFAULT_BITCOUNT );
   for( i=0; i<img->height; i++ ){
     for( j=0; j<info->width; j++ ){

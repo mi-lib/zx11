@@ -11,6 +11,9 @@
 /* PNM support */
 #include <zx11/zximage_pnm.h>
 
+/* IDX support */
+#include <zx11/zximage_idx.h>
+
 /* PNG support */
 #ifdef __ZX11_USE_PNG
 # include <zx11/zximage_png.h>

@@ -27,8 +27,8 @@ typedef struct{
 
 /* pixel manipulation */
 
-#define zxImageXPosIsValid(img,x)  ( (x) >= 0 && (x) < (img)->width )
-#define zxImageYPosIsValid(img,y)  ( (y) >= 0 && (y) < (img)->height )
+#define zxImageXPosIsValid(img,x)  ( (x) < (img)->width )
+#define zxImageYPosIsValid(img,y)  ( (y) < (img)->height )
 #define zxImagePosIsValid(img,x,y) ( zxImageXPosIsValid(img,x) && zxImageYPosIsValid(img,y) )
 
 #define zxImageAddr(img,x,y) ( (img)->buf + (img)->bpp * ( (img)->width * (y) + (x) ) )

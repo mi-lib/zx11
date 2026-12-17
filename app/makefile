@@ -1,10 +1,10 @@
 MAKEFILEGEN=`which zeda-makefile-gen`
 
 all:
-	@$(MAKEFILEGEN) app -ansi | make -f -
+	@$(MAKEFILEGEN) app | make -f -
 clean:
-	@$(MAKEFILEGEN) app -ansi | make -f - clean
+	@$(MAKEFILEGEN) app | make -f - clean
 install:
-	@$(MAKEFILEGEN) app -ansi | make -f - install
+	@$(MAKEFILEGEN) app | make -f - install
 uninstall:
-	@$(MAKEFILEGEN) app -ansi | make -f - uninstall
+	@$(MAKEFILEGEN) app | make -f - uninstall

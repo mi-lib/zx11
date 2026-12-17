@@ -1512,7 +1512,10 @@ bool zxImageFileIdent(const char *filename, const unsigned char ident[], uint si
     ZOPENERROR( filename );
     return false;
   }
-  if( fread( buf, sizeof(byte), size, fp ) != size );
+  if( size > BUFSIZ || fread( buf, sizeof(byte), size, fp ) != size ){
+    fclose( fp );
+    return false;
+  }
   fclose( fp );
   return !memcmp( buf, ident, sizeof(byte)*size ) ? true : false;
 }
@@ -1525,6 +1528,10 @@ int zxImageReadFile(zxImage *img, const char *filename)
   /* Portable Bitmap/Graymap/Pixmap */
   if( zxImageFileIsPNM( filename ) )
     return zxImageReadPNMFile( img, filename );
+
+  /* IDX (the first image) */
+  if( zxImageFileIsIDX( filename ) )
+    return zxImageReadIDXFile( img, filename );
 
 #ifdef __ZX11_USE_PNG
   if( zxImageFileIsPNG( filename ) )
